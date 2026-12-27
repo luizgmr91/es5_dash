@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel</title>
+<style>
+/* As cores acompanham o céu: a classe do <body> muda com a hora. */
+:root { --u: min(1vw, 2vh); }
+body.noite     { --ceu1:#0c1730; --ceu2:#1d2f52; --tinta:#f3ead8; --suave:#a9b4cc; --placa:#24375d; --destaque:#ffc56b; }
+body.amanhecer { --ceu1:#f7c9a3; --ceu2:#f2dfc8; --tinta:#3a2030; --suave:#74505c; --placa:#fff1e0; --destaque:#b23a2e; }
+body.dia       { --ceu1:#a9d3ea; --ceu2:#dcedf2; --tinta:#10324a; --suave:#3f627a; --placa:#f4fafb; --destaque:#b5401f; }
+body.entardecer{ --ceu1:#5a2a52; --ceu2:#a8483f; --tinta:#fff0dc; --suave:#f0cdbd; --placa:#6f3450; --destaque:#ffd07a; }
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: linear-gradient(var(--ceu1), var(--ceu2));
+  color: var(--tinta);
+  font-family: "Amazon Ember", "Segoe UI", Roboto, sans-serif;
+  font-size: calc(var(--u) * 2.4);
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, a { font: inherit; color: inherit; }
+button, a { cursor: pointer; text-decoration: none; }
+:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+.tela { display: none; height: 100%; padding: calc(var(--u) * 3); }
+.tela.ativa { display: flex; }
+
+/* Início */
+#inicio { gap: calc(var(--u) * 3); align-items: stretch; }
+.agora { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+#hora { font-size: calc(var(--u) * 20); font-weight: 300; line-height: .95; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+#data { font-size: calc(var(--u) * 3.2); margin-top: calc(var(--u) * 1); }
+#clima { display: flex; align-items: baseline; gap: calc(var(--u) * 1.6); background: none; border: 0; padding: 0; min-height: calc(var(--u) * 6); text-align: left; }
+#temp { font-size: calc(var(--u) * 5.5); }
+#ceu { color: var(--suave); }
+.atalhos { width: 40%; display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.4); }
+.atalho {
+  background: var(--placa); border: 0; border-radius: calc(var(--u) * 1.6); padding: calc(var(--u) * 1.8);
+  display: flex; flex-direction: column; justify-content: space-between; text-align: left; font-size: calc(var(--u) * 2.5);
+}
+.atalho svg { width: calc(var(--u) * 5); height: calc(var(--u) * 5); fill: none; stroke: var(--destaque); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.atalho:active { opacity: .7; }
+
+/* Letras */
+.coluna { flex-direction: column; gap: calc(var(--u) * 1.6); }
+.barra { display: flex; align-items: center; gap: calc(var(--u) * 1.4); }
+.barra form { flex: 1; display: flex; gap: calc(var(--u) * 1.2); min-width: 0; }
+.barra h1 { font-size: calc(var(--u) * 3); font-weight: 600; flex: 1; }
+input {
+  flex: 1; min-width: 0; background: var(--placa); border: 0;
+  border-radius: calc(var(--u) * 1.2); padding: 0 calc(var(--u) * 1.8); height: calc(var(--u) * 6.4);
+}
+input::placeholder { color: var(--suave); opacity: 1; }
+.bt { background: var(--placa); border: 0; border-radius: calc(var(--u) * 1.2); min-width: calc(var(--u) * 6.4); height: calc(var(--u) * 6.4); padding: 0 calc(var(--u) * 1.8); white-space: nowrap; }
+#palco { flex: 1; overflow-y: auto; min-height: 0; scrollbar-width: none; position: relative; }
+#palco::-webkit-scrollbar { display: none; }
+.linha { display: block; width: 100%; background: none; border: 0; text-align: left; padding: calc(var(--u) * .9) 0; font-size: calc(var(--u) * 4.4); line-height: 1.2; font-weight: 600; color: var(--suave); opacity: .55; }
+.linha.cantando { color: var(--tinta); opacity: 1; }
+.linha:first-child { margin-top: calc(var(--u) * 12); }
+.linha:last-child { margin-bottom: calc(var(--u) * 24); }
+.achado { display: flex; justify-content: space-between; gap: 1em; width: 100%; text-align: left; background: var(--placa); border: 0; border-radius: calc(var(--u) * 1.2); padding: calc(var(--u) * 1.5) calc(var(--u) * 1.8); margin-bottom: calc(var(--u) * 1); }
+.achado span:last-child { color: var(--suave); }
+.recado { color: var(--suave); padding-top: calc(var(--u) * 3); max-width: 34em; line-height: 1.4; }
+#faixa { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--suave); }
+
+/* Ajustes */
+#ajustes { overflow-y: auto; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: calc(var(--u) * 1) calc(var(--u) * 3); }
+dt { color: var(--suave); }
+dd { overflow-wrap: anywhere; }
+</style>
+</head>
+<body class="noite">
+
+<main id="inicio" class="tela ativa">
+  <section class="agora">
+    <div><div id="hora">--:--</div><div id="data"></div></div>
+    <button id="clima" data-ir="ajustes"><span id="temp"></span><span id="ceu">Carregando o tempo</span></button>
+  </section>
+  <nav class="atalhos">
+    <button class="atalho" data-ir="letras"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 11h11M4 16h7"/><circle cx="16" cy="18" r="2"/><path d="M18 18v-6l3 1"/></svg>Letras</button>
+    <a class="atalho" href="https://globoplay.globo.com/"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 8.5v5l4-2.5zM8 21h8"/></svg>Globoplay</a>
+    <a class="atalho" href="https://music.apple.com/br"><svg viewBox="0 0 24 24"><circle cx="7" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M10 18V6l10-2v12"/></svg>Apple Music</a>
+    <button class="atalho" data-ir="ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Ajustes</button>
+  </nav>
+</main>
+
+<main id="letras" class="tela coluna">
+  <div class="barra">
+    <button class="bt" data-ir="inicio">Início</button>
+    <form id="busca"><input id="musica" type="search" placeholder="Música e artista" aria-label="Música e artista" autocomplete="off"><button class="bt">Buscar</button></form>
+  </div>
+  <div id="palco"></div>
+  <div class="barra">
+    <div id="faixa"></div>
+    <button class="bt" id="atrasar" aria-label="Atrasar a letra meio segundo">−0,5 s</button>
+    <button class="bt" id="tocar">Pausar</button>
+    <button class="bt" id="adiantar" aria-label="Adiantar a letra meio segundo">+0,5 s</button>
+  </div>
+</main>
+
+<main id="ajustes" class="tela coluna">
+  <div class="barra">
+    <button class="bt" data-ir="inicio">Início</button>
+    <form id="formCidade"><input id="cidade" placeholder="Sua cidade" aria-label="Sua cidade" autocomplete="off"><button class="bt">Salvar cidade</button></form>
+  </div>
+  <p id="recadoCidade" class="recado" style="padding:0" role="status"></p>
+  <h1 style="font-size:1.2em">Teste deste aparelho</h1>
+  <dl id="teste"></dl>
+</main>
+
+<script>
+var $ = function (id) { return document.getElementById(id); };
+
+function guardado(chave, padrao) {
+  try { return JSON.parse(localStorage.getItem(chave)) || padrao; } catch (e) { return padrao; }
+}
+function guardar(chave, valor) {
+  try { localStorage.setItem(chave, JSON.stringify(valor)); } catch (e) {}
+}
+
+/* Navegação */
+function ir(tela) {
+  document.querySelectorAll('.tela').forEach(function (t) { t.classList.toggle('ativa', t.id === tela); });
+  if (tela === 'letras' && !linhas.length) abrirDemo();
+  if (tela === 'ajustes') testar();
+}
+document.querySelectorAll('[data-ir]').forEach(function (b) {
+  b.addEventListener('click', function () { ir(b.dataset.ir); });
+});
+
+/* Relógio */
+function relogio() {
+  var d = new Date(), h = d.getHours();
+  $('hora').textContent = String(h).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  var t = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('data').textContent = t.charAt(0).toUpperCase() + t.slice(1);
+  document.body.className = h < 5 || h >= 19 ? 'noite' : h < 8 ? 'amanhecer' : h < 17 ? 'dia' : 'entardecer';
+}
+relogio(); setInterval(relogio, 1000);
+
+/* Tempo: Open-Meteo, gratuito e sem chave */
+var lugar = guardado('lugar', { nome: 'São Paulo', lat: -23.55, lon: -46.63 });
+function descreverCeu(c) {
+  if (c === 0) return 'céu limpo';
+  if (c <= 2) return 'poucas nuvens';
+  if (c === 3) return 'nublado';
+  if (c <= 48) return 'neblina';
+  if (c <= 57) return 'garoa';
+  if (c <= 67) return 'chuva';
+  if (c <= 77) return 'neve';
+  if (c <= 82) return 'pancadas de chuva';
+  if (c <= 86) return 'neve';
+  return 'trovoadas';
+}
+function clima() {
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lugar.lat + '&longitude=' + lugar.lon + '&current=temperature_2m,weather_code&timezone=auto')
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (j) {
+      $('temp').textContent = Math.round(j.current.temperature_2m) + '°';
+      $('ceu').textContent = lugar.nome + ', ' + descreverCeu(j.current.weather_code);
+    })
+    .catch(function () { $('temp').textContent = ''; $('ceu').textContent = 'Tempo indisponível agora'; });
+}
+clima(); setInterval(clima, 15 * 60 * 1000);
+
+$('formCidade').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var nome = $('cidade').value.trim(); if (!nome) return;
+  $('recadoCidade').textContent = 'Procurando…';
+  fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=pt&name=' + encodeURIComponent(nome))
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (j) {
+      if (!j.results) { $('recadoCidade').textContent = 'Não achei essa cidade. Tente só o nome, sem o estado.'; return; }
+      var c = j.results[0];
+      lugar = { nome: c.name, lat: c.latitude, lon: c.longitude };
+      guardar('lugar', lugar); clima();
+      $('recadoCidade').textContent = 'Cidade salva: ' + c.name + (c.admin1 ? ', ' + c.admin1 : '');
+    })
+    .catch(function () { $('recadoCidade').textContent = 'Sem conexão. Tente de novo.'; });
+});
+
+/* Letras sincronizadas: LRCLIB, gratuito e sem chave */
+var linhas = [], inicioMs = 0, pausadoEm = null, atual = -1;
+var posicao = function () { return ((pausadoEm === null ? Date.now() : pausadoEm) - inicioMs) / 1000; };
+
+function recado(texto) {
+  linhas = []; atual = -1; $('faixa').textContent = '';
+  var p = document.createElement('p'); p.className = 'recado'; p.textContent = texto;
+  $('palco').replaceChildren(p);
+}
+function lerLrc(lrc) {
+  var saida = [];
+  lrc.split('\n').forEach(function (l) {
+    var m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
+    if (m) saida.push({ t: +m[1] * 60 + +m[2], texto: m[3] || '♪' });
+  });
+  return saida;
+}
+function irPara(seg) {
+  var agora = Date.now();
+  inicioMs = agora - seg * 1000;
+  if (pausadoEm !== null) pausadoEm = agora;
+}
+function mostrar(novas, titulo) {
+  linhas = novas; atual = -1; pausadoEm = null; irPara(0);
+  $('tocar').textContent = 'Pausar'; $('faixa').textContent = titulo;
+  $('palco').replaceChildren.apply($('palco'), novas.map(function (l) {
+    var b = document.createElement('button');
+    b.className = 'linha'; b.textContent = l.texto;
+    b.addEventListener('click', function () { irPara(l.t); });
+    return b;
+  }));
+  $('palco').scrollTop = 0;
+}
+function abrirDemo() {
+  mostrar(lerLrc('[00:01]Ciranda, cirandinha\n[00:04]Vamos todos cirandar\n[00:07]Vamos dar a meia-volta\n[00:10]Volta e meia vamos dar\n[00:13]O anel que tu me deste\n[00:16]Era vidro e se quebrou\n[00:19]O amor que tu me tinhas\n[00:22]Era pouco e se acabou'),
+    'Exemplo: Ciranda, cirandinha (tradicional)');
+}
+setInterval(function () {
+  if (!linhas.length) return;
+  var p = posicao(), i = -1;
+  while (i + 1 < linhas.length && linhas[i + 1].t <= p) i++;
+  if (i === atual) return;
+  var els = $('palco').children;
+  if (els[atual]) els[atual].classList.remove('cantando');
+  atual = i;
+  if (els[i]) {
+    els[i].classList.add('cantando');
+    $('palco').scrollTo({ top: els[i].offsetTop - $('palco').clientHeight * 0.35, behavior: 'smooth' });
+  }
+}, 100);
+
+$('tocar').addEventListener('click', function () {
+  if (pausadoEm === null) { pausadoEm = Date.now(); this.textContent = 'Continuar'; }
+  else { inicioMs += Date.now() - pausadoEm; pausadoEm = null; this.textContent = 'Pausar'; }
+});
+$('atrasar').addEventListener('click', function () { inicioMs += 500; });
+$('adiantar').addEventListener('click', function () { inicioMs -= 500; });
+
+var pedido = 0;
+$('busca').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var q = $('musica').value.trim(); if (!q) return;
+  $('musica').blur();
+  var este = ++pedido;
+  recado('Procurando…');
+  fetch('https://lrclib.net/api/search?q=' + encodeURIComponent(q))
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (j) {
+      if (este !== pedido) return;
+      var bons = j.filter(function (x) { return x.syncedLyrics; }).slice(0, 8);
+      if (!bons.length) return recado('Não achei letra sincronizada. Tente escrever o nome da música e do artista.');
+      recado('');
+      $('faixa').textContent = 'Toque na versão que está ouvindo';
+      $('palco').replaceChildren.apply($('palco'), bons.map(function (x) {
+        var b = document.createElement('button'); b.className = 'achado';
+        var a = document.createElement('span'), c = document.createElement('span'), s = Math.round(x.duration);
+        a.textContent = x.trackName + ', ' + x.artistName;
+        c.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+        b.append(a, c);
+        b.addEventListener('click', function () { mostrar(lerLrc(x.syncedLyrics), x.trackName + ', ' + x.artistName); });
+        return b;
+      }));
+    })
+    .catch(function () { if (este === pedido) recado('A busca de letras falhou. Tente de novo daqui a pouco.'); });
+});
+
+/* Teste do aparelho: responde se Globoplay e Apple Music têm chance no Silk */
+function testar() {
+  var itens = {
+    'Área útil da tela': innerWidth + ' × ' + innerHeight,
+    'Vídeo protegido (Widevine)': 'verificando…',
+    'Manter tela ligada': 'wakeLock' in navigator ? 'o navegador oferece' : 'o navegador não oferece',
+    'Navegador': navigator.userAgent
+  };
+  function desenhar() {
+    $('teste').replaceChildren();
+    Object.keys(itens).forEach(function (k) {
+      var t = document.createElement('dt'), d = document.createElement('dd');
+      t.textContent = k; d.textContent = itens[k]; $('teste').append(t, d);
+    });
+  }
+  desenhar();
+  var fim = function (txt) { itens['Vídeo protegido (Widevine)'] = txt; desenhar(); };
+  if (!navigator.requestMediaKeySystemAccess) return fim('não disponível');
+  navigator.requestMediaKeySystemAccess('com.widevine.alpha', [{
+    initDataTypes: ['cenc'],
+    videoCapabilities: [{ contentType: 'video/mp4; codecs="avc1.42E01E"' }],
+    audioCapabilities: [{ contentType: 'audio/mp4; codecs="mp4a.40.2"' }]
+  }]).then(function () { fim('disponível'); }, function () { fim('não disponível'); });
+}
+
+/* Pede para a tela não apagar. A Echo pode ignorar. */
+function acordada() {
+  if ('wakeLock' in navigator && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(function () {});
+}
+acordada();
+document.addEventListener('visibilitychange', acordada);
+document.addEventListener('click', acordada, { once: true });
+</script>
+</body>
+</html>
